@@ -15,6 +15,7 @@ Cada fila salió de una falla real durante la implementación o la prueba. Úsal
 | `Could not open config directory .../shadow` o `.../active` en `httpd -t` | `IncludeOptional` con comodín sobre un directorio que no existe falla en Apache 2.4 (solo tolera archivos que no coinciden) | Crear los directorios antes (el instalador ya lo hace) |
 | `baseline.sh` no encuentra vhosts | `httpd -S` usa dos formatos: `port 80 namevhost NOMBRE` (varios vhosts por dirección) y `*:80  NOMBRE (archivo:línea)` (uno solo) | El script ya entiende ambos; si es otro formato, revisar `httpd -S` a mano |
 | `configure` de `pdo_odbc` falla en 8.2/8.3 | Sintaxis distinta de la opción | `--with-pdo-odbc=unixODBC,/opt/deps` en 8.2/8.3; `unixODBC` en 8.4+ |
+| `configure: error: The Libtool --with-pic/--without-pic configure option is obsolete` en 8.6 | PHP 8.6 ya no acepta `--with-pic` | Usar `--enable-pic` en `CONFIGURE_OPTS` o `EXTRA_CONFIGURE`. Tomado de `build/php.m4` de la rama `PHP-8.6`; no se reprodujo en el laboratorio |
 
 ## Configuración del pool
 

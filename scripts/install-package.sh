@@ -126,7 +126,7 @@ for mm in "$@"; do
   sed "s/@MM@/$mm/g;s/@VER@/$v/g" "$TPL/php-fpm.service.tpl" | put /etc/systemd/system/php$mm-fpm.service
   sed "s/@MM@/$mm/g" "$TPL/php-fpm.logrotate.tpl" | put /etc/logrotate.d/php$mm-fpm
   sed "s/@MM@/$mm/g;s/@VER@/$v/g" "$TPL/php-cli-wrapper.sh.tpl" | put /usr/local/bin/php$mm; chmod 755 /usr/local/bin/php$mm
-  # PHP 8.5 trae opcache integrado: no se carga como zend_extension
+  # Desde PHP 8.5 opcache viene integrado (tambien en 8.6): no se carga como zend_extension
   if [ "$mm" -ge 85 ]; then ol=''; else ol='zend_extension=opcache'; fi
   sed "s/@MM@/$mm/g;s|@OPCACHE_LOAD@|$ol|" "$TPL/opcache.ini.tpl" | put /opt/php$mm/etc/php.d/10-opcache.ini
   systemctl daemon-reload

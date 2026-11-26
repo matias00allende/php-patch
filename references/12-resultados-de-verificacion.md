@@ -19,6 +19,8 @@ Para repetir las pruebas en tu propio entorno: `scripts/lab-test.sh` (exige `LAB
 
 Reconstrucción limpia, sin `ALLOW_UNPINNED`, de las ocho bibliotecas y de PHP 8.2.35, 8.3.36, 8.4.27 y 8.5.12 en CentOS 7.9 (unos 14 minutos en total). Binarios verificados: `php -v`, extensiones esperadas, `ldd` sin `not found`, y PHP-FPM respondiendo por FastCGI real con OpenSSL 3.5.9 y OPcache activo. El paquete resultante se instaló sin excepciones en el entorno CentOS 7.9 de la matriz.
 
+Estado al 2026-11-25 (revisión documental, sin pruebas nuevas): el 2026-11-19 php.net publicó PHP 8.6.0 y las versiones de seguridad 8.2.36, 8.3.37, 8.4.28 y 8.5.13. Sus hashes están registrados en `build/sources.sha256`, pero ninguna se compiló ni pasó `scripts/lab-test.sh`: los resultados de este documento corresponden a 8.2.35, 8.3.36, 8.4.27 y 8.5.12. PHP 8.6 no está en `assets/alcance-verificado.conf`.
+
 Autenticidad de las fuentes (los hashes están en `build/sources.sha256`):
 
 | Fuente | Método | Confianza |
@@ -53,6 +55,7 @@ Los scripts de escritura de la estrategia B se niegan fuera de la familia RHEL, 
 - Actualización real con `zypper` y su rollback (solo se generó el plan).
 - Capacidad a escala, código real de sitios de terceros, base de datos en otro servidor, correo, LDAPS, CIFS y NFS.
 - Arquitecturas distintas de x86_64.
+- PHP 8.6 en cualquier distribución: no se compiló ni se probó.
 - Sitios que comparten `DocumentRoot` o llegan a otro docroot por `Alias`: el handler se asocia por directorio, no por VirtualHost.
 - Derivadas de RHEL distintas de CentOS 7.9 y Rocky 9.8 (Alma, Oracle, RHEL): `scope_reasons` las marca como "sin probar" (campo `VERIFIED_DISTROS` de `assets/alcance-verificado.conf`) y exige la excepción de una persona; valídalas con `scripts/lab-test.sh` antes de agregarlas.
 - `backup.sh restore --apply` en Debian, Ubuntu y SUSE.

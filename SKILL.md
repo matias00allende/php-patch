@@ -70,6 +70,8 @@ La sugerencia es **Inferida**: se confirma con `references/00-decidir-estrategia
 
 La versión corregida de PHP **no se toma de memoria**: se consulta en php.net (`ChangeLog`) o en el aviso oficial de la CVE, y se anota con fuente y fecha.
 
+Ramas con soporte de seguridad upstream según `https://www.php.net/supported-versions.php` (consultado el 2026-11-25): 8.2 hasta el 2026-12-31, 8.3 hasta el 2027-12-31, 8.4 hasta el 2028-12-31, 8.5 hasta el 2029-12-31 y 8.6 (publicada el 2026-11-19) hasta el 2030-12-31. Vuelve a consultar esa página antes de elegir rama: desde el 2027-01-01 la 8.2 queda sin correcciones upstream y pasa a tratarse como PHP sin soporte.
+
 ### Fase 1 y 2 - Inventario y línea base
 
 ```bash
@@ -100,7 +102,7 @@ Cuando el último sitio esté en FPM y haya pasado el tiempo de observación, re
 
 ## Cómo decidir en los puntos delicados
 
-- **Qué versión por sitio:** parte por la más nueva soportada que pase `compat-scan.sh` y las pruebas funcionales del sitio (dentro de las ramas del alcance probado) y baja solo si el código no corre. Los CMS muy antiguos no corren en 8.x: actualizar, retirar o aislar (`references/06`).
+- **Qué versión por sitio:** parte por la más nueva soportada que pase `compat-scan.sh` y las pruebas funcionales del sitio (dentro de las ramas del alcance probado) y baja solo si el código no corre. Los CMS muy antiguos no corren en 8.x: actualizar, retirar o aislar (`references/06`). La 8.2 pierde el soporte de seguridad upstream el 2026-12-31: no la elijas para un sitio nuevo salvo como paso transitorio con fecha de salida. La 8.6 tiene soporte upstream, pero está fuera del alcance probado (`references/11`).
 - **Sitio que no corre en PHP 8:** no lo dejes en `mod_php` si vas a retirarlo. Aíslalo en un PHP-FPM propio de la versión antigua, decláralo **explícitamente vulnerable** y exige mitigación (WAF) y fecha de retiro. Es una excepción documentada, no una solución.
 - **Cuántos hijos de FPM:** `pm = ondemand`, `max_children` bajo; mide la RAM real.
 - **SELinux Enforcing:** no cambies el modo. Si el administrador decidió no tocarlo, no actives sitios en un servidor Enforcing hasta preparar contextos y puertos con su acuerdo (`references/05`).
@@ -119,6 +121,6 @@ Lo que sigue no es solo una advertencia: `preflight.sh` informa si tu servidor e
 - **Verificado** (detalle en `references/12-resultados-de-verificacion.md`): CentOS 7.9 con Apache 2.4.6 y `mod_php` (68 comprobaciones de `scripts/lab-test.sh` con SELinux Enforcing y systemd real, sin denegaciones AVC); Rocky Linux 9.8 con SELinux Enforcing y systemd real (instalación, sombra, activación, cambio de versión, rollback y reinicio); Ubuntu 24.04 (lectura, estrategia A y unidad FPM); openSUSE Leap 16.0 (lectura y plan de la estrategia A). Base de datos local y carga ligera en Rocky 9: comportamiento, no capacidad.
 - **Fuera del alcance verificado:** capacidad a escala; el código real de cada sitio; bases de datos en otro servidor, correo y LDAPS; la estrategia B en SUSE y Debian (allí la vía es la A); una actualización real con `zypper`.
 - La activación por sitio con estos scripts está pensada para la familia RHEL con Apache (`httpd`). En Debian/Ubuntu y SUSE la vía normal es la estrategia A. Los paquetes compilados para EL7 no corren en EL8/9.
-- `build/` se ejecutó completo para PHP 8.2, 8.3, 8.4 y 8.5 (`references/12-resultados-de-verificacion.md`). Las fuentes de las bibliotecas están fijadas por hash en `build/sources.sha256`: seis bibliotecas con confianza alta y dos (unixODBC y libzip) con confianza media, porque sus proyectos no publican hash ni firma (`references/02`, "Autenticidad de las fuentes"). Si cambias una versión sin hash contrastado, el paquete queda marcado y los scripts de instalación se niegan.
+- `build/` se ejecutó completo para PHP 8.2, 8.3, 8.4 y 8.5 (`references/12-resultados-de-verificacion.md`). PHP 8.6 no se compiló ni se probó con esta skill: los scripts la niegan sin la excepción de una persona, y lo que se sabe de su compilación es una revisión documental (`references/02`). Las fuentes de las bibliotecas están fijadas por hash en `build/sources.sha256`: seis bibliotecas con confianza alta y dos (unixODBC y libzip) con confianza media, porque sus proyectos no publican hash ni firma (`references/02`, "Autenticidad de las fuentes"). Si cambias una versión sin hash contrastado, el paquete queda marcado y los scripts de instalación se niegan.
 - Compilar PHP y sus librerías te hace responsable de vigilar las CVE de **esas librerías** (OpenSSL, libxml2, ICU, curl...). Ver `references/07`.
 - El resultado es una mitigación seria, no una migración: un sistema sin soporte sigue sin soporte. Recomienda siempre un plan de salida del sistema operativo.

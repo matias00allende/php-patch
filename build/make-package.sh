@@ -1,6 +1,6 @@
 #!/bin/bash
 # make-package.sh - empaqueta /opt/deps y los /opt/phpMM del laboratorio en tar.gz con SHA256SUMS.
-# Uso: ./make-package.sh <dir-salida> <MM:X.Y.Z> [<MM:X.Y.Z> ...]       ej.: ./make-package.sh /root/paq 83:8.3.36 84:8.4.27
+# Uso: ./make-package.sh <dir-salida> <MM:X.Y.Z> [<MM:X.Y.Z> ...]       ej.: ./make-package.sh /root/paq 83:8.3.37 84:8.4.28
 # Opcional: BUNDLE_LIBS="libonig libsodium" copia esas librerias del sistema del laboratorio a /opt/deps/lib
 # (con rpath no hace falta que el servidor las tenga). Hacerlo ANTES de empaquetar, si ldd las muestra fuera de /opt.
 set -eu
@@ -16,7 +16,7 @@ done
 tar -czf php-deps-1.tar.gz -C / opt/deps
 for p in "$@"; do
   mm=${p%%:*}; v=${p##*:}
-  [[ "$mm" =~ ^[0-9]{2}$ && "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "argumento invalido '$p' (formato MM:X.Y.Z, por ejemplo 83:8.3.36)"; exit 1; }
+  [[ "$mm" =~ ^[0-9]{2}$ && "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "argumento invalido '$p' (formato MM:X.Y.Z, por ejemplo 83:8.3.37)"; exit 1; }
   got=$(/opt/php$mm/bin/php -v | head -1 | awk '{print $2}')
   [ "$got" = "$v" ] || { echo "version distinta en /opt/php$mm: $got (esperada $v)"; exit 1; }
   tar -czf php-$v-el7-opt.tar.gz -C / opt/php$mm

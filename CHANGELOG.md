@@ -1,5 +1,20 @@
 # Cambios
 
+## 1.0.1 - 2026-11-25
+
+Actualización de los datos de versiones de PHP. Es una revisión documental: no se compiló ni se probó nada nuevo y el alcance verificado no cambia.
+
+### Cambios
+- Ramas con soporte según `https://www.php.net/supported-versions.php` (consultado el 2026-11-25): PHP 8.6 se publicó el 2026-11-19 (seguridad hasta el 2030-12-31) y PHP 8.2 pierde el soporte de seguridad el 2026-12-31. `SKILL.md`, `README.md` y `references/02` lo indican y desaconsejan la 8.2 para sitios nuevos.
+- Versiones corregidas por rama en `scripts/remote-version-check.sh`: 8.2.36, 8.3.37, 8.4.28, 8.5.13 y 8.6.0, todas del 2026-11-19 (`https://www.php.net/ChangeLog-8.php`). Las cinco corrigen, entre otras, tres vulnerabilidades de PHP-FPM (CVE-2026-129289, CVE-2026-129291 y CVE-2026-129292). Variable nueva `FIXED_86`; pasado `EOL_82` (2026-12-31) la rama 8.2 se informa como `EOL-VULNERABLE`.
+- `build/sources.sha256`: hashes de `php-8.2.36`, `php-8.3.37`, `php-8.4.28`, `php-8.5.13` y `php-8.6.0` (`.tar.xz`), tomados de la API de versiones de php.net el 2026-11-25. Se conservan los de las versiones con las que se hicieron las pruebas.
+- PHP 8.6 documentada sin ampliar el alcance: mínimos de bibliotecas que comprueba `configure`, `--with-pic` reemplazado por `--enable-pic`, `mbregex` deprecado, sin extensiones ni SAPI eliminadas (`references/02` y `references/04`), y cambios que afectan al código, como los nuevos valores por defecto de sesión (`references/06`).
+- Ejemplos de `build/` y `references/02` actualizados a 8.3.37 y 8.4.28.
+
+### Sin cambios
+- `assets/alcance-verificado.conf` no suma PHP 8.6: `install-package.sh` y `activate-site.sh` la siguen negando sin `ACK_UNTESTED=yes`.
+- Las versiones del 2026-11-19 no se compilaron ni pasaron `scripts/lab-test.sh`; los resultados de `references/12` corresponden a 8.2.35, 8.3.36, 8.4.27 y 8.5.12.
+
 ## 1.0.0 - 2026-10-24
 
 Primera versión pública.

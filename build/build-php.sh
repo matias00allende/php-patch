@@ -1,12 +1,12 @@
 #!/bin/bash
 # build-php.sh <version> - compila PHP X.Y.Z hacia /opt/phpMM usando las dependencias de /opt/deps.
 # EJECUTAR EN EL LABORATORIO DE COMPILACION (CentOS 7 desechable), NUNCA en produccion.
-# Uso: ./build-php.sh 8.4.27
+# Uso: ./build-php.sh 8.4.28
 # La version la fija quien opera: tomar de php.net/ChangeLog-8.php la primera version de cada rama que corrige la
 # vulnerabilidad en cuestion (no confiar en memoria ni en este archivo). El hash de la fuente se verifica con
 # build/sources.sha256 (valor publicado en php.net/downloads) o con ALLOW_UNPINNED=1 tras compararlo a mano.
 set -euo pipefail
-VER=${1:?version, por ejemplo 8.4.27}
+VER=${1:?version, por ejemplo 8.4.28}
 [[ "$VER" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "version invalida '$VER' (formato X.Y.Z)"; exit 1; }
 MM=$(echo "$VER" | cut -d. -f1,2 | tr -d .); P=/opt/php$MM
 SRC=${SRC:-/root/src}; B=${B:-/root/build}; HERE=$(cd "$(dirname "$0")" && pwd); D=/opt/deps
@@ -26,13 +26,14 @@ export LD_LIBRARY_PATH=$D/lib:$D/lib64:$D/openssl/lib:$D/openssl/lib64
 export LDFLAGS="-Wl,-rpath,$D/lib -Wl,-rpath,$D/lib64 -Wl,-rpath,$D/openssl/lib -Wl,-rpath,$D/openssl/lib64"
 rm -rf "$B/php-$VER"; tar xf "$f" -C "$B"; cd "$B/php-$VER"
 # En 8.2/8.3 pdo_odbc se indica con prefijo; desde 8.4 se detecta por pkg-config
+# PHP 8.6 no se compilo con este script (references/02): en 8.6 configure rechaza --with-pic (usar --enable-pic si se agrega por EXTRA_CONFIGURE)
 case $MM in 82|83) ODBCOPT=unixODBC,$D;; *) ODBCOPT=unixODBC;; esac
 # Conjunto de extensiones tipico de aplicaciones legadas. Agregar o quitar segun el inventario del servidor real.
 #   CONFIGURE_OPTS="..."  REEMPLAZA el conjunto de extensiones por defecto (la base --prefix/--enable-fpm/--with-fpm-user se mantiene).
 #                         Util en un servidor que no es el laboratorio EL7 y no tiene /opt/deps (por ejemplo una distro moderna
 #                         donde solo se necesita FPM + openssl + zlib + opcache + pdo_mysql).
 #   EXTRA_CONFIGURE="..." se AGREGA al final (con el conjunto por defecto o con CONFIGURE_OPTS). Ejemplo para sumar una extension:
-#                         EXTRA_CONFIGURE="--with-pdo-pgsql" ./build-php.sh 8.3.36
+#                         EXTRA_CONFIGURE="--with-pdo-pgsql" ./build-php.sh 8.3.37
 DEFAULT_OPTS="--enable-mbstring --with-mysqli=mysqlnd --with-pdo-mysql=mysqlnd \
   --with-openssl --with-curl --with-zlib --enable-bcmath --enable-soap --with-libxml --enable-gd --with-freetype --with-jpeg \
   --with-ldap --with-sodium --with-zip --enable-intl --with-pdo-odbc=$ODBCOPT --enable-opcache --with-bz2 --enable-calendar \

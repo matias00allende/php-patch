@@ -11,7 +11,7 @@
 #   sqlite    las extensiones SQLite de PHP 8.x piden como minimo 3.7.7 (confirmar con el configure de la rama exacta que compiles); suele alcanzar con el del sistema, se compila por consistencia y fixes
 #   zlib      dependencia de curl/libxml2; se fija para no mezclar versiones
 #   odbc      unixODBC reciente para pdo_odbc / drivers SQL Server
-#   libzip    ext/zip de PHP 8.x pide libzip >= 0.11 (y != 1.3.1, != 1.7.0); CentOS 7 trae 0.10.1 y EPEL no tiene libzip5.
+#   libzip    ext/zip de PHP 8.x pide libzip >= 0.11 (y != 1.3.1, != 1.7.0); PHP 8.6 pide >= 1.0.0 (y tambien != 1.12.0); CentOS 7 trae 0.10.1 y EPEL no tiene libzip5.
 #             Requiere cmake: yum install cmake3 (EPEL). Se usa 1.7.3, sin cifrado AES ni bzip2/lzma, para no depender de libs del sistema.
 # Las versiones de abajo son las que funcionaron; cambiarlas solo con prueba. Las fuentes se verifican con
 # build/sources.sha256 (formato sha256sum). Sin hash registrado el script se detiene, salvo ALLOW_UNPINNED=1,

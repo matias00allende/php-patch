@@ -11,7 +11,7 @@ Esta skill debe servir tanto a quien opera servidores por primera vez como a un 
 
 Además, dos confirmaciones ya existentes: `CONFIRM=yes` (operaciones masivas `--all`) y `RESTORE_CONFIRM=yes` (restaurar un respaldo no interactivo).
 
-Estado actual del alcance probado (fecha en el propio archivo): PHP 8.2 a 8.5 en CentOS 7 (en Rocky 9 solo 8.3 y 8.4); SELinux Enforcing en CentOS 7 y Rocky 9. Quedan fuera, por tanto, RHEL 8 y derivadas, Amazon Linux y cualquier otra versión de PHP, hasta que haya resultados registrados en `references/12-resultados-de-verificacion.md` que lo respalden.
+Estado actual del alcance probado (fecha en el propio archivo): PHP 8.2 a 8.5 en CentOS 7 (en Rocky 9 solo 8.3 y 8.4); SELinux Enforcing en CentOS 7 y Rocky 9. Quedan fuera, por tanto, RHEL 8 y derivadas, Amazon Linux y cualquier otra versión de PHP, incluida la 8.6 (publicada el 2026-11-19, con soporte upstream pero sin probar aquí), hasta que haya resultados registrados en `references/12-resultados-de-verificacion.md` que lo respalden.
 
 ## Regla para el agente
 

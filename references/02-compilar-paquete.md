@@ -38,7 +38,7 @@ gpgcheck=1
 gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-CentOS-SIG-SCLo
 ```
 
-(el bloque anterior verifica la firma de todos los paquetes. La clave de `sclo-rh` la instala el paquete `centos-release-scl-rh` de `extras` (**Inferido:** confirma el nombre del archivo con `ls /etc/pki/rpm-gpg/` y compara su huella con la publicada por el proyecto CentOS SIG SCLo). No desactives `gpgcheck`, ni siquiera en un laboratorio: el compilador que obtienes de ahí produce los binarios que irán a producción). Luego `yum groupinstall "Development Tools"`, `devtoolset-9` (gcc moderno) y los `-devel` de lo que PHP necesite (`libpng`, `libjpeg-turbo`, `freetype`, `openldap`, `gmp`, `libxslt`, `bzip2`, `readline`, `oniguruma`, `libsodium` de EPEL, `unixODBC`). `oniguruma-devel` y `libsodium-devel` salen de EPEL (`yum install epel-release`); `cmake3` (EPEL) lo exige `build-deps.sh` para libzip. **libzip no se toma del sistema**: CentOS 7 trae 0.10.1 y PHP 8.x exige >= 0.11 (`configure: error: ... libzip >= 0.11 ... were not met`); EPEL 7 no tiene `libzip5-devel`. Por eso `build-deps.sh` la compila en `/opt/deps`.
+(el bloque anterior verifica la firma de todos los paquetes. La clave de `sclo-rh` la instala el paquete `centos-release-scl-rh` de `extras` (**Inferido:** confirma el nombre del archivo con `ls /etc/pki/rpm-gpg/` y compara su huella con la publicada por el proyecto CentOS SIG SCLo). No desactives `gpgcheck`, ni siquiera en un laboratorio: el compilador que obtienes de ahí produce los binarios que irán a producción). Luego `yum groupinstall "Development Tools"`, `devtoolset-9` (gcc moderno) y los `-devel` de lo que PHP necesite (`libpng`, `libjpeg-turbo`, `freetype`, `openldap`, `gmp`, `libxslt`, `bzip2`, `readline`, `oniguruma`, `libsodium` de EPEL, `unixODBC`). `oniguruma-devel` y `libsodium-devel` salen de EPEL (`yum install epel-release`); `cmake3` (EPEL) lo exige `build-deps.sh` para libzip. **libzip no se toma del sistema**: CentOS 7 trae 0.10.1 y PHP 8.x exige >= 0.11 (`configure: error: ... libzip >= 0.11 ... were not met`) y PHP 8.6 exige >= 1.0.0; EPEL 7 no tiene `libzip5-devel`. Por eso `build-deps.sh` la compila en `/opt/deps`.
 
 ## Dependencias propias en `/opt/deps`
 
@@ -55,13 +55,13 @@ Versiones que funcionaron en la compilación original (las de PHP se eligen seg�
 | curl | 8.x | PHP 8.4+ exige libcurl >= 7.61 |
 | SQLite | 3.4x-3.5x | opcional |
 | unixODBC | 2.3.12 | `pdo_odbc`, drivers SQL Server |
-| libzip | 1.7.3 | `zip`; PHP exige >= 0.11 y excluye 1.3.1 y 1.7.0; se compila con cmake3 sin cifrado AES, bzip2 ni lzma |
+| libzip | 1.7.3 | `zip`; PHP exige >= 0.11 y excluye 1.3.1 y 1.7.0 (PHP 8.6: >= 1.0.0 y excluye además 1.12.0); se compila con cmake3 sin cifrado AES, bzip2 ni lzma |
 
 Cambiar una versión exige repetir la prueba de laboratorio completa. Las librerías pequeñas (oniguruma, libsodium) se pueden compilar también o **copiar del sistema del laboratorio a `/opt/deps/lib`** con `BUNDLE_LIBS` en `make-package.sh`, para que el paquete sea autocontenido.
 
 ## Qué versión de PHP compilar
 
-La primera versión de cada rama que corrige la vulnerabilidad, según el aviso oficial o `ChangeLog` en php.net. **Anota la fuente y la fecha de consulta.** Compila una por rama que vayas a ofrecer (por ejemplo 8.2, 8.3, 8.4, 8.5) para poder bajar de versión un sitio sin recompilar. Si la rama de tu PHP actual (p. ej. 7.4) ya no recibe correcciones, no hay versión parchada de esa rama: hay que subir de rama o aislar.
+La primera versión de cada rama que corrige la vulnerabilidad, según el aviso oficial o `ChangeLog` en php.net. **Anota la fuente y la fecha de consulta.** Compila una por rama que vayas a ofrecer (por ejemplo 8.3, 8.4 y 8.5; la 8.2 solo mientras conserve soporte de seguridad upstream, que termina el 2026-12-31) para poder bajar de versión un sitio sin recompilar. Si la rama de tu PHP actual (p. ej. 7.4) ya no recibe correcciones, no hay versión parchada de esa rama: hay que subir de rama o aislar.
 
 `build/build-php.sh <versión>` compila hacia `/opt/phpMM` con `--with-fpm-user=apache`, opcache y el conjunto de extensiones típico. Ajusta la lista según el inventario con variables de entorno, sin editar el script: `CONFIGURE_OPTS="..."` reemplaza el conjunto de extensiones por defecto (la base prefix/FPM/usuario se mantiene; útil fuera del laboratorio EL7, donde no existe `/opt/deps`) y `EXTRA_CONFIGURE="..."` agrega opciones al final (por ejemplo `EXTRA_CONFIGURE="--with-pdo-pgsql"`). Ejemplo mínimo con base de datos MySQL/MariaDB: `CONFIGURE_OPTS="--with-openssl --with-zlib --enable-opcache --with-libxml --with-mysqli=mysqlnd --with-pdo-mysql=mysqlnd"`. Si recompilas sobre un `/opt/phpMM` ya instalado, respáldalo antes (`cp -a`) y corre `restorecon -R` después en SELinux Enforcing. (El usuario del servidor web puede ser otro; `WEB_USER` en los scripts de instalación debe coincidir).
 
@@ -69,6 +69,13 @@ Diferencias de configuración entre ramas:
 
 - `pdo_odbc`: en 8.2 y 8.3 se indica `--with-pdo-odbc=unixODBC,/opt/deps`; desde 8.4 basta `unixODBC` con `PKG_CONFIG_PATH`.
 - PHP 8.5 trae opcache integrado: no se carga como `zend_extension` (el instalador ya lo contempla).
+- PHP 8.6 (publicada el 2026-11-19): **revisión documental del 2026-11-25, sin compilar ni probar con esta skill**. Según `UPGRADING`, `UPGRADING.INTERNALS`, `build/php.m4` y los `config.m4` de la rama `PHP-8.6` de php-src:
+  - No elimina extensiones ni SAPI, y opcache sigue integrado como en 8.5.
+  - Mínimos que comprueba `configure`: OpenSSL >= 1.1.1, libxml2 >= 2.9.4, ICU >= 57.1, libcurl >= 7.61.0, zlib >= 1.2.11, SQLite >= 3.7.17 y libzip >= 1.0.0 (excluye 1.3.1, 1.7.0 y 1.12.0). Las versiones de la tabla de arriba los superan.
+  - `--with-pic` deja de aceptarse y `configure` termina con error: se usa `--enable-pic`. `build-php.sh` no pasa esa opción; revisa `CONFIGURE_OPTS` y `EXTRA_CONFIGURE` si la agregaste.
+  - `mbregex` (funciones `mb_ereg*` y `mb_split`, que dependen de oniguruma) queda deprecado. Sigue compilándose con `--enable-mbstring` y se puede omitir con `--disable-mbregex`.
+  - Ante un agotamiento de memoria no recuperable PHP llama a `abort()` en vez de `exit(1)`: código de salida 134 y posible volcado de memoria del proceso.
+  - Para sumarla al alcance hay que compilarla y pasar `scripts/lab-test.sh` (`references/11`).
 - Extensiones que desaparecieron del núcleo o están eliminadas (`mcrypt`, `wddx`, y `imap`/`imagick` que son externas) no se compilan; si un sitio las necesita, es un hallazgo de compatibilidad.
 
 ## Extensiones externas (SQL Server, por ejemplo)
@@ -83,7 +90,7 @@ echo "extension=sqlsrv" > /opt/php83/etc/php.d/20-sqlsrv.ini
 ## Empaquetar
 
 ```bash
-BUNDLE_LIBS="libonig libsodium" ./make-package.sh /root/paq 83:8.3.36 84:8.4.27
+BUNDLE_LIBS="libonig libsodium" ./make-package.sh /root/paq 83:8.3.37 84:8.4.28
 ```
 
 Genera `php-deps-1.tar.gz`, un `php-X.Y.Z-el7-opt.tar.gz` por versión y `SHA256SUMS`, e imprime las librerías del sistema que el destino debe tener (compáralas con el `preflight.sh`). Guarda `SHA256SUMS` por un canal distinto al de los paquetes.

@@ -10,11 +10,13 @@
 # estar corregida y una ausencia de cabecera no prueba nada. Confirma siempre con scripts/inventory.sh en el
 # servidor y con el aviso de seguridad del proveedor.
 #
-# Version corregida por rama (contrastada con php.net el 2026-10-24; si sale una posterior, sobrescribir FIXED_xx):
-#   8.2 -> 8.2.35   8.3 -> 8.3.36   8.4 -> 8.4.27   8.5 -> 8.5.12
+# Version corregida por rama (contrastada con php.net el 2026-11-25, versiones de seguridad del 2026-11-19; si sale una posterior, sobrescribir FIXED_xx):
+#   8.2 -> 8.2.36   8.3 -> 8.3.37   8.4 -> 8.4.28   8.5 -> 8.5.13   8.6 -> 8.6.0
 #   5.x, 7.x, 8.0 y 8.1 estan fuera de soporte: sin version corregida upstream.
+#   8.2 pierde el soporte de seguridad upstream el 2026-12-31 (php.net/supported-versions.php): pasado EOL_82 (AAAAMMDD) se informa como fuera de soporte.
 set -u
-FIXED_82=${FIXED_82:-8.2.35}; FIXED_83=${FIXED_83:-8.3.36}; FIXED_84=${FIXED_84:-8.4.27}; FIXED_85=${FIXED_85:-8.5.12}
+FIXED_82=${FIXED_82:-8.2.36}; FIXED_83=${FIXED_83:-8.3.37}; FIXED_84=${FIXED_84:-8.4.28}; FIXED_85=${FIXED_85:-8.5.13}; FIXED_86=${FIXED_86:-8.6.0}
+EOL_82=${EOL_82:-20261231}; TODAY=$(date +%Y%m%d)
 TIMEOUT=${TIMEOUT:-15}
 # Por defecto se valida el certificado TLS: un intermediario podria alterar las cabeceras. Para un sistema PROPIO con certificado
 # autofirmado o vencido, INSECURE_TLS=1 lo omite y el resultado se marca "(TLS sin validar)": no es una lectura autenticada.
@@ -35,7 +37,9 @@ verdict() {   # verdict <version>
   local v=$1 mm fixed
   mm=$(echo "$v" | cut -d. -f1,2)
   case $mm in
-    8.2) fixed=$FIXED_82;; 8.3) fixed=$FIXED_83;; 8.4) fixed=$FIXED_84;; 8.5) fixed=$FIXED_85;;
+    8.2) if [ "$TODAY" -gt "$EOL_82" ]; then echo "EOL-VULNERABLE|rama 8.2 sin soporte de seguridad upstream desde $EOL_82 (ultima version: $FIXED_82; un proveedor con soporte extendido puede haber corregido por backport)"; return; fi
+         fixed=$FIXED_82;;
+    8.3) fixed=$FIXED_83;; 8.4) fixed=$FIXED_84;; 8.5) fixed=$FIXED_85;; 8.6) fixed=$FIXED_86;;
     5.*|7.*|8.0|8.1) echo "EOL-VULNERABLE|sin version corregida upstream (rama fuera de soporte; un proveedor con soporte extendido puede haber corregido por backport)"; return;;
     *) echo "DESCONOCIDA|rama no tabulada ($mm): revisar a mano"; return;;
   esac
