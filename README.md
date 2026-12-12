@@ -56,7 +56,8 @@ php-patch/
 
 La skill es Markdown + scripts bash: no depende de un agente en particular.
 
-- **Claude Code:** copiar la carpeta a `~/.claude/skills/php-patch/` (o `.claude/skills/` del proyecto). Se invoca sola cuando la conversación trata de parchear PHP, o con `/php-patch`.
+- **Claude Code, como plugin:** `/plugin marketplace add matias00allende/claude-code-skills-toolkit` y luego `/plugin install php-patch@matias-allende`. Se invoca como `/php-patch:php-patch`.
+- **Claude Code, por copia:** copiar la carpeta a `~/.claude/skills/php-patch/` (o `.claude/skills/` del proyecto). Se invoca sola cuando la conversación trata de parchear PHP, o con `/php-patch`.
 - **Otros agentes con soporte de skills o instrucciones de proyecto** (por ejemplo los que leen `AGENTS.md`, reglas de proyecto o prompts de sistema): poner `SKILL.md` como instrucciones y dejar `references/`, `scripts/`, `build/` y `assets/` accesibles en el repositorio de trabajo; indicar al agente que lea `references/NN-*.md` según la fase.
 - **Sin agente:** los scripts y las referencias se pueden usar a mano. `references/03-instalar-y-activar.md` es un procedimiento completo para un operador.
 
